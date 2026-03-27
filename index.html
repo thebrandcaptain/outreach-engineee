@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Brand Captain">
+<title>The Brand Captain</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap');
+html,body{width:100%;height:100%;margin:0;padding:0;overflow-x:hidden}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Montserrat',sans-serif;background:#08080f;padding:12px 10px 40px;min-height:100vh;position:relative;overflow-y:auto;overflow-x:hidden}
+.bg-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden}
+.bg-msg{position:absolute;font-family:'Montserrat',sans-serif;font-weight:300;color:#00b4d8;opacity:0;white-space:nowrap;animation:floatMsg 20s infinite linear;letter-spacing:0.08em}
+.bg-heart{position:absolute;color:#00b4d8;opacity:0;animation:floatHeart 18s infinite linear}
+@keyframes floatMsg{0%{opacity:0;transform:translateY(110vh)}10%{opacity:0.04}90%{opacity:0.04}100%{opacity:0;transform:translateY(-10vh)}}
+@keyframes floatHeart{0%{opacity:0;transform:translateY(110vh)}10%{opacity:0.05}90%{opacity:0.05}100%{opacity:0;transform:translateY(-10vh)}}
+.content{position:relative;z-index:1;width:100%}
+.header{display:flex;align-items:center;gap:10px;margin-bottom:20px;padding-top:4px}
+.logo{width:36px;height:36px;background:#00b4d8;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;color:#08080f;font-family:'Montserrat',sans-serif;flex-shrink:0}
+.brand{font-size:13px;font-weight:700;color:#f0f0f0;letter-spacing:0.05em}
+.sub{font-size:9px;font-weight:300;color:#3a3a50;letter-spacing:0.07em;margin-top:2px;text-transform:uppercase}
+.step{background:#111120;border:1px solid #1a1a2e;border-radius:12px;padding:14px;margin-bottom:8px;transition:border-color 0.3s,box-shadow 0.3s;width:100%}
+.step.active{border-color:#00b4d840;box-shadow:0 0 0 1px #00b4d820}
+.step-header{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.step-num{width:20px;height:20px;border-radius:50%;background:#00b4d8;color:#08080f;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step-title{font-size:10px;font-weight:600;color:#ccc;letter-spacing:0.08em;text-transform:uppercase}
+.field{margin-bottom:10px}
+.field:last-child{margin-bottom:0}
+.field label{font-size:9px;font-weight:600;color:#555;display:block;margin-bottom:5px;letter-spacing:0.06em;text-transform:uppercase}
+.field input,.field textarea{width:100%;background:#0c0c1a;border:1px solid #1a1a2e;border-radius:8px;padding:10px 12px;font-size:14px;font-family:'Montserrat',sans-serif;font-weight:400;color:#e8e8f0;outline:none;transition:all 0.2s;-webkit-appearance:none}
+.field input:focus,.field textarea:focus{border-color:#00b4d8;background:#0e0e1e;box-shadow:0 0 0 3px rgba(0,180,216,0.1)}
+.field textarea{resize:none;line-height:1.6}
+.field input::placeholder,.field textarea::placeholder{color:#2a2a40;font-size:13px;font-weight:300}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:#0c0c1a;border:1px solid #1a1a2e;border-radius:20px;padding:6px 12px;font-size:11px;font-family:'Montserrat',sans-serif;font-weight:500;color:#555;cursor:pointer;transition:all 0.2s}
+.chip.on{border-color:#00b4d8;color:#00b4d8;background:rgba(0,180,216,0.08);font-weight:600}
+.chip:active{transform:scale(0.95)}
+.btn{width:100%;background:#00b4d8;color:#08080f;border:none;padding:15px;border-radius:10px;font-family:'Montserrat',sans-serif;font-size:12px;font-weight:700;cursor:pointer;letter-spacing:0.1em;text-transform:uppercase;margin-top:6px;transition:transform 0.15s}
+.btn:active{transform:scale(0.98)}
+.btn:disabled{opacity:0.3;cursor:not-allowed;transform:none}
+.btn-reset{width:100%;background:transparent;color:#3a3a50;border:1px solid #1a1a2e;padding:13px;border-radius:10px;font-family:'Montserrat',sans-serif;font-size:11px;font-weight:600;cursor:pointer;letter-spacing:0.1em;text-transform:uppercase;margin-top:8px;transition:all 0.2s;display:none}
+.btn-reset:hover{border-color:#333350;color:#666688}
+.btn-reset:active{transform:scale(0.98)}
+.output{background:#111120;border:1px solid #1a1a2e;border-radius:12px;padding:14px;margin-top:8px;opacity:0;transform:translateY(10px);transition:opacity 0.4s,transform 0.4s;display:none;width:100%}
+.output.visible{opacity:1;transform:translateY(0)}
+.output-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.output-tag{font-size:9px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;padding:3px 10px;border-radius:20px}
+.tag-dm{background:rgba(0,180,216,0.12);color:#00b4d8;border:1px solid rgba(0,180,216,0.2)}
+.tag-email{background:rgba(157,110,247,0.12);color:#9d6ef7;border:1px solid rgba(157,110,247,0.2)}
+.tag-comment{background:rgba(0,210,140,0.10);color:#00d28c;border:1px solid rgba(0,210,140,0.2)}
+.tag-score{background:rgba(240,165,0,0.10);color:#f0a500;border:1px solid rgba(240,165,0,0.2)}
+.copy-btn{font-size:11px;font-weight:500;color:#444;background:none;border:1px solid #1a1a2e;border-radius:7px;padding:5px 11px;cursor:pointer;font-family:'Montserrat',sans-serif;transition:all 0.15s}
+.copy-btn.copied{border-color:#00b4d8;color:#00b4d8}
+.output-text{font-size:13px;font-weight:300;line-height:1.9;color:#bbb;white-space:pre-wrap;letter-spacing:0.01em;word-break:break-word}
+.accent-dm{border-left:2px solid #00b4d8;padding-left:12px}
+.accent-email{border-left:2px solid #9d6ef7;padding-left:12px}
+.accent-comment{border-left:2px solid #00d28c;padding-left:12px}
+.score-row{display:flex;align-items:center;gap:10px;margin-top:4px}
+.score-bar-wrap{flex:1;height:5px;background:#1a1a2e;border-radius:10px;overflow:hidden}
+.score-bar{height:100%;border-radius:10px;background:#f0a500;transition:width 0.8s ease;width:0%}
+.score-num{font-size:18px;font-weight:700;color:#f0a500;min-width:28px;text-align:right}
+.score-label{font-size:9px;font-weight:500;color:#3a3a50;letter-spacing:0.06em;margin-top:6px;text-transform:uppercase}
+.saved-badge{display:none;text-align:center;font-size:11px;font-weight:400;color:#3a3a50;margin-top:12px;letter-spacing:0.06em}
+.err{color:#e24b4a;font-size:11px;font-weight:400;margin-top:8px;display:none;padding:9px 12px;background:rgba(226,75,74,0.08);border-radius:8px;border:1px solid rgba(226,75,74,0.2)}
+.warn{color:#f0a500;font-size:11px;font-weight:400;margin-top:8px;display:none;padding:9px 12px;background:rgba(240,165,0,0.08);border-radius:8px;border:1px solid rgba(240,165,0,0.2)}
+.typing span{display:inline-block;width:5px;height:5px;background:#08080f;border-radius:50%;margin:0 2px;animation:bounce 1.2s infinite}
+.typing span:nth-child(2){animation-delay:0.2s}
+.typing span:nth-child(3){animation-delay:0.4s}
+@keyframes bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-5px)}}
+</style>
+</head>
+<body>
+
+<div class="bg-canvas" id="bgCanvas"></div>
+
+<div class="content">
+<div class="header">
+  <div class="logo">B</div>
+  <div>
+    <div class="brand">The Brand Captain</div>
+    <div class="sub">Outreach Engine</div>
+  </div>
+</div>
+
+<div class="step" id="step1">
+  <div class="step-header"><div class="step-num">1</div><div class="step-title">Prospect info</div></div>
+  <div class="row">
+    <div class="field"><label>Name *</label><input id="name" placeholder="Ivy" autocomplete="off" oninput="activate('step1')"></div>
+    <div class="field"><label>Account</label><input id="account" placeholder="In Her Space" autocomplete="off"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label>Followers</label><input id="followers" placeholder="45k" autocomplete="off"></div>
+    <div class="field"><label>Email</label><input id="email" placeholder="hello@pod.com" type="email" autocomplete="off"></div>
+  </div>
+</div>
+
+<div class="step" id="step2">
+  <div class="step-header"><div class="step-num">2</div><div class="step-title">Niche *</div></div>
+  <div class="chips" id="nicheChips">
+    <span class="chip" onclick="toggle(this,'niche','step2')">Mindset / Motivation</span>
+    <span class="chip" onclick="toggle(this,'niche','step2')">Dating / Relationships</span>
+    <span class="chip" onclick="toggle(this,'niche','step2')">Business / Entrepreneurship</span>
+    <span class="chip" onclick="toggle(this,'niche','step2')">Health / Fitness</span>
+    <span class="chip" onclick="toggle(this,'niche','step2')">Podcast</span>
+    <span class="chip" onclick="toggle(this,'niche','step2')">Spirituality / Healing</span>
+    <span class="chip" onclick="toggle(this,'niche','step2')">Self Improvement</span>
+    <span class="chip" onclick="toggle(this,'niche','step2')">Parenting / Family</span>
+  </div>
+</div>
+
+<div class="step" id="step3">
+  <div class="step-header"><div class="step-num">3</div><div class="step-title">Content details</div></div>
+  <div class="field">
+    <label>Posting frequency</label>
+    <div class="chips" id="freq">
+      <span class="chip" onclick="toggle(this,'freq','step3')">Daily</span>
+      <span class="chip" onclick="toggle(this,'freq','step3')">3-4x/week</span>
+      <span class="chip" onclick="toggle(this,'freq','step3')">1-2x/week</span>
+      <span class="chip" onclick="toggle(this,'freq','step3')">Rarely</span>
+      <span class="chip" onclick="toggle(this,'freq','step3')">Inactive</span>
+    </div>
+  </div>
+  <div class="field">
+    <label>Gender</label>
+    <div class="chips" id="gender">
+      <span class="chip" onclick="toggle(this,'gender','step3')">Male</span>
+      <span class="chip" onclick="toggle(this,'gender','step3')">Female</span>
+    </div>
+  </div>
+  <div class="field">
+    <label>Editing quality</label>
+    <div class="chips" id="edit">
+      <span class="chip" onclick="toggle(this,'edit','step3')">Raw footage</span>
+      <span class="chip" onclick="toggle(this,'edit','step3')">Needs work</span>
+      <span class="chip" onclick="toggle(this,'edit','step3')">Decent but boring</span>
+      <span class="chip" onclick="toggle(this,'edit','step3')">Already good</span>
+    </div>
+  </div>
+</div>
+
+<div class="step" id="step4">
+  <div class="step-header"><div class="step-num">4</div><div class="step-title">What you saw</div></div>
+  <div class="field">
+    <textarea id="notes" rows="2" placeholder="recent clip topic, something specific you noticed" oninput="activate('step4')"></textarea>
+  </div>
+</div>
+
+<div class="warn" id="warn"></div>
+<div class="err" id="err"></div>
+<button class="btn" id="btn" onclick="generate()">Generate DM</button>
+
+<div id="score-output" class="output">
+  <div class="output-header">
+    <span class="output-tag tag-score">Lead Score</span>
+  </div>
+  <div class="score-row">
+    <div class="score-bar-wrap"><div class="score-bar" id="score-bar"></div></div>
+    <div class="score-num" id="score-num">0</div>
+  </div>
+  <div class="score-label" id="score-label"></div>
+</div>
+
+<div id="dm-output" class="output">
+  <div class="output-header">
+    <span class="output-tag tag-dm">DM</span>
+    <button class="copy-btn" id="copy-dm" onclick="copyText('dm-text','copy-dm')">Copy</button>
+  </div>
+  <div class="accent-dm"><div class="output-text" id="dm-text"></div></div>
+</div>
+
+<div id="comment-output" class="output">
+  <div class="output-header">
+    <span class="output-tag tag-comment">Comment</span>
+    <button class="copy-btn" id="copy-comment" onclick="copyText('comment-text','copy-comment')">Copy</button>
+  </div>
+  <div class="accent-comment"><div class="output-text" id="comment-text"></div></div>
+</div>
+
+<div id="email-output" class="output">
+  <div class="output-header">
+    <span class="output-tag tag-email">Email</span>
+    <button class="copy-btn" id="copy-email" onclick="copyText('email-text','copy-email')">Copy</button>
+  </div>
+  <div class="accent-email"><div class="output-text" id="email-text"></div></div>
+</div>
+
+<div class="saved-badge" id="saved">Saved to Google Sheets</div>
+<button class="btn-reset" id="btn-reset" onclick="resetAll()">New Prospect</button>
+</div>
+
+<script>
+var WEBHOOK="https://script.google.com/macros/s/AKfycbyPZt_CuVRUuV6hxQdhNSJzfDsfhg5qVzCW18gEX69MKNKMCPvKccNH7r8UMXNdo2UAXQ/exec";
+var sel={freq:"",edit:"",gender:"",niche:""};
+
+(function(){
+  var canvas=document.getElementById("bgCanvas");
+  var msgs=["te iubesc Roxana mea","te iubesc","Roxana mea","♥"];
+  for(var i=0;i<6;i++){
+    var isHeart=Math.random()<0.4;
+    var el=document.createElement("div");
+    el.className=isHeart?"bg-heart":"bg-msg";
+    el.innerText=isHeart?"♥":msgs[Math.floor(Math.random()*msgs.length)];
+    el.style.left=Math.random()*85+"%";
+    el.style.fontSize=(isHeart?10:11)+"px";
+    el.style.animationDelay=(-Math.random()*18)+"s";
+    el.style.animationDuration=(16+Math.random()*8)+"s";
+    canvas.appendChild(el);
+  }
+})();
+
+function activate(id){document.getElementById(id).classList.add("active");}
+
+function toggle(el,g,stepId){
+  var pid=g==="niche"?"nicheChips":g;
+  document.querySelectorAll("#"+pid+" .chip").forEach(function(c){c.classList.remove("on");});
+  if(sel[g]===el.innerText){sel[g]="";}
+  else{el.classList.add("on");sel[g]=el.innerText;}
+  if(stepId)activate(stepId);
+}
+
+function showOutput(id){
+  var el=document.getElementById(id);
+  el.style.display="block";
+  setTimeout(function(){el.classList.add("visible");},20);
+}
+
+function typeText(id,text,cb){
+  var el=document.getElementById(id);
+  el.innerText="";
+  var i=0;
+  var iv=setInterval(function(){
+    el.innerText+=text[i];i++;
+    if(i>=text.length){clearInterval(iv);if(cb)cb();}
+  },12);
+}
+
+function showScore(score){
+  showOutput("score-output");
+  setTimeout(function(){
+    document.getElementById("score-num").innerText=score;
+    document.getElementById("score-bar").style.width=(score*10)+"%";
+    var label="";
+    if(score>=8)label="High priority — reach out today";
+    else if(score>=5)label="Solid lead — worth contacting";
+    else if(score>=3)label="Moderate — follow up if volume allows";
+    else label="Low priority — deprioritize";
+    document.getElementById("score-label").innerText=label;
+  },100);
+}
+
+function resetAll(){
+  document.getElementById("name").value="";
+  document.getElementById("account").value="";
+  document.getElementById("followers").value="";
+  document.getElementById("email").value="";
+  document.getElementById("notes").value="";
+  sel={freq:"",edit:"",gender:"",niche:""};
+  document.querySelectorAll(".chip").forEach(function(c){c.classList.remove("on");});
+  document.querySelectorAll(".step").forEach(function(s){s.classList.remove("active");});
+  ["score-output","dm-output","comment-output","email-output"].forEach(function(id){
+    var el=document.getElementById(id);
+    el.classList.remove("visible");
+    el.style.display="none";
+  });
+  document.getElementById("dm-text").innerText="";
+  document.getElementById("comment-text").innerText="";
+  document.getElementById("email-text").innerText="";
+  document.getElementById("score-num").innerText="0";
+  document.getElementById("score-bar").style.width="0%";
+  document.getElementById("score-label").innerText="";
+  document.getElementById("saved").style.display="none";
+  document.getElementById("err").style.display="none";
+  document.getElementById("warn").style.display="none";
+  document.getElementById("btn-reset").style.display="none";
+  var btn=document.getElementById("btn");
+  btn.disabled=false;
+  btn.innerText="Generate DM";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function generate(){
+  var name=document.getElementById("name").value.trim();
+  var err=document.getElementById("err");
+  var warn=document.getElementById("warn");
+  err.style.display="none";
+  warn.style.display="none";
+  if(!name||!sel.niche){
+    err.innerText="Name and niche are required.";
+    err.style.display="block";
+    activate("step1");activate("step2");
+    return;
+  }
+  var btn=document.getElementById("btn");
+  btn.disabled=true;
+  btn.innerHTML='<div class="typing"><span></span><span></span><span></span></div>';
+
+  var params=new URLSearchParams({
+    action:"generate",
+    name:name,
+    account:document.getElementById("account").value,
+    email:document.getElementById("email").value,
+    niche:sel.niche,
+    followers:document.getElementById("followers").value,
+    frequency:sel.freq,
+    editing:sel.edit,
+    gender:sel.gender,
+    notes:document.getElementById("notes").value,
+    date:new Date().toLocaleDateString("ro-RO")
+  });
+
+  fetch(WEBHOOK+"?"+params.toString())
+    .then(function(r){return r.json();})
+    .then(function(result){
+      if(result.duplicate){
+        warn.innerText="This account has already been added. Use a different prospect.";
+        warn.style.display="block";
+        btn.disabled=false;
+        btn.innerText="Generate DM";
+        return;
+      }
+
+      if(result.leadScore!==undefined){showScore(result.leadScore);}
+
+      showOutput("dm-output");
+      setTimeout(function(){
+        typeText("dm-text",result.dm,function(){
+
+          if(result.comment&&result.comment.indexOf("error")===-1){
+            setTimeout(function(){
+              showOutput("comment-output");
+              setTimeout(function(){typeText("comment-text",result.comment);},100);
+            },200);
+          }
+
+          if(result.email){
+            setTimeout(function(){
+              showOutput("email-output");
+              setTimeout(function(){typeText("email-text",result.email);},100);
+            },500);
+          }
+
+          document.getElementById("saved").style.display="block";
+          document.getElementById("btn-reset").style.display="block";
+          btn.disabled=false;
+          btn.innerText="Generate DM";
+        });
+      },100);
+    })
+    .catch(function(e){
+      err.innerText="Error: "+e.message;
+      err.style.display="block";
+      btn.disabled=false;
+      btn.innerText="Generate DM";
+    });
+}
+
+function copyText(textId,btnId){
+  var text=document.getElementById(textId).innerText;
+  if(navigator.clipboard)navigator.clipboard.writeText(text);
+  else{var t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();document.execCommand("copy");document.body.removeChild(t);}
+  var b=document.getElementById(btnId);
+  b.innerText="Copied!";b.classList.add("copied");
+  setTimeout(function(){b.innerText="Copy";b.classList.remove("copied");},2000);
+}
+</script>
+</body>
+</html>
